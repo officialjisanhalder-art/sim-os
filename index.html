@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SimOS — CPU Scheduling Algorithms Visualizer</title>
+  <meta name="description" content="An interactive web dashboard visualizing Operating System CPU scheduling algorithms in real-time."/>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- Dashboard layout -->
+  <div class="dashboard">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <span class="cpu-icon">💻</span>
+        <h1>SimOS // CPU SCHEDULER</h1>
+      </div>
+      <div class="header-right">
+        <span class="clock-display">SYSTEM CLOCK: <span id="clockVal">0</span>s</span>
+        <a href="https://github.com/officialjisanhalder-art/sim-os" target="_blank" class="github-badge">⭐ GitHub</a>
+      </div>
+    </header>
+
+    <div class="main-layout">
+      <!-- Left Panel: Process Inputs & Algorithm Selection -->
+      <aside class="panel input-panel">
+        <h2 class="panel-title">⚙️ Scheduler Setup</h2>
+        
+        <div class="control-group">
+          <label for="algoSelect">Scheduling Algorithm</label>
+          <select id="algoSelect">
+            <option value="fcfs">First Come First Served (FCFS)</option>
+            <option value="sjf">Shortest Job First (SJF, Non-preemptive)</option>
+            <option value="srtf">Shortest Remaining Time First (SRTF, Preemptive)</option>
+            <option value="priority">Priority Scheduling (Non-preemptive)</option>
+            <option value="rr" selected>Round Robin (RR)</option>
+          </select>
+        </div>
+
+        <div class="control-group" id="quantumGroup">
+          <label for="timeQuantum">Time Quantum (seconds)</label>
+          <input type="number" id="timeQuantum" min="1" max="10" value="2"/>
+        </div>
+
+        <div class="control-group">
+          <h3 class="sub-title">✍️ Add Process</h3>
+          <form id="processForm">
+            <div class="form-row">
+              <div class="form-input">
+                <label for="arrivalTime">Arrival Time</label>
+                <input type="number" id="arrivalTime" min="0" value="0" required/>
+              </div>
+              <div class="form-input">
+                <label for="burstTime">Burst Time</label>
+                <input type="number" id="burstTime" min="1" value="4" required/>
+              </div>
+              <div class="form-input" id="priorityInputGroup" style="display:none;">
+                <label for="priority">Priority</label>
+                <input type="number" id="priority" min="1" value="1"/>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-secondary">＋ Add Process</button>
+          </form>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-primary" id="startBtn">▶ Run Simulation</button>
+          <button class="btn btn-danger" id="clearBtn">🗑️ Reset List</button>
+        </div>
+
+        <div class="preset-section">
+          <label>Load Preset Configurations</label>
+          <div class="presets-grid">
+            <button class="preset-btn" id="preset1">Preset A (Low Congestion)</button>
+            <button class="preset-btn" id="preset2">Preset B (High Congestion)</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Panel: Execution Animation & gantt charts -->
+      <section class="panel execution-panel">
+        <h2 class="panel-title">🎬 Real-time Execution Pipeline</h2>
+
+        <div class="execution-pipeline">
+          <!-- CPU Core Status -->
+          <div class="cpu-core" id="cpuCore">
+            <div class="core-label">CPU CORE</div>
+            <div class="active-proc-id" id="activeProcId">IDLE</div>
+            <div class="active-proc-time" id="activeProcTime">—</div>
+          </div>
+
+          <!-- Ready Queue -->
+          <div class="queue-container">
+            <h3 class="sub-title">Ready Queue (RAM Line)</h3>
+            <div class="ready-queue" id="readyQueue">
+              <!-- processes queued here -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Gantt Timeline View -->
+        <div class="timeline-container">
+          <h3 class="sub-title">📊 Gantt Chart Timeline</h3>
+          <div class="gantt-chart" id="ganttChart">
+            <!-- Timeline blocks injected here -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Diagnostics Stats Metrics Table -->
+      <aside class="panel stats-panel">
+        <h2 class="panel-title">📋 Diagnostics Metrics</h2>
+        
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>PID</th>
+                <th>AT</th>
+                <th>BT</th>
+                <th class="priority-col" style="display:none;">Priority</th>
+                <th>CT</th>
+                <th>TAT</th>
+                <th>WT</th>
+              </tr>
+            </thead>
+            <tbody id="metricsTableBody">
+              <!-- rows go here -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="summary-metrics">
+          <div class="metric-card">
+            <span class="m-label">Avg Turnaround Time (ATT)</span>
+            <span class="m-value" id="attVal">0.00s</span>
+          </div>
+          <div class="metric-card">
+            <span class="m-label">Avg Waiting Time (AWT)</span>
+            <span class="m-value" id="awtVal">0.00s</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
