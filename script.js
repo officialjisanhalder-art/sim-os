@@ -60,7 +60,7 @@ const colorPalette = [
   '#ff4757', // Red
   '#1e90ff', // Blue
   '#eccc68', // Light yellow
-  '#ff6b81'  # Pink
+  '#ff6b81'  // Pink
 ];
 
 // Initialize
